@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,8 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        abort_if($user->role === 'admin' && User::where('role', 'admin')->where('is_active', true)->count() <= 1, 422, 'Admin terakhir tidak dapat menghapus akunnya sendiri.');
 
         Auth::logout();
 

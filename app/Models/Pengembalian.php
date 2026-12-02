@@ -18,6 +18,8 @@ class Pengembalian extends Model
         'kondisi_kembali',
         'terlambat',
         'denda',
+        'status_pembayaran',
+        'tanggal_bayar',
         'keterangan',
     ];
 

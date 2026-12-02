@@ -12,11 +12,19 @@
         <div class="auth-options"><label><input type="checkbox" name="remember"> Remember me</label><a class="auth-link" href="{{ route('password.request') }}">Forgot Password?</a></div>
         <button class="auth-primary" type="submit">Login <span class="auth-arrow">→</span></button>
     </form>
-    <button id="fillAdmin" class="auth-demo" type="button">Isi otomatis akun Admin demo</button>
+    <div class="auth-demo-group" aria-label="Isi otomatis akun demo">
+        <button class="auth-demo" type="button" data-username="admin" data-password="admin123">Admin</button>
+        <button class="auth-demo" type="button" data-username="petugas" data-password="petugas123">Petugas</button>
+        <button class="auth-demo" type="button" data-username="peminjam" data-password="peminjam123">Peminjam</button>
+    </div>
     <p class="auth-register">Don't have an account? <a class="auth-link" href="{{ route('register') }}">Sign Up</a></p>
 </div>
 <script>
-    document.getElementById('fillAdmin').addEventListener('click',()=>{document.getElementById('username').value='admin';document.getElementById('password').value='admin123';});
+    document.querySelectorAll('.auth-demo').forEach(button=>button.addEventListener('click',()=>{
+        document.getElementById('username').value=button.dataset.username;
+        document.getElementById('password').value=button.dataset.password;
+        document.getElementById('username').focus();
+    }));
     document.getElementById('togglePassword').addEventListener('click',()=>{const input=document.getElementById('password');input.type=input.type==='password'?'text':'password';});
 </script>
 </x-guest-layout>

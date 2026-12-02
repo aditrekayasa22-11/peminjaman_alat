@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Barcode Barang | AlatKu</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
     <style>
         body{font-family:Inter,Arial,sans-serif;background:#f8fafc}.gradient-green{background:linear-gradient(145deg,#166534,#16a34a 58%,#22c55e)}.sidebar-link{transition:.2s}.sidebar-link:hover{background:#ffffff18;transform:translateX(3px)}.sidebar-link.active{background:#ffffff24;box-shadow:inset 3px 0 #fff}.card{box-shadow:0 8px 24px #0f172a08}
         @media print{.no-print{display:none!important}body{background:white}.print-label{break-inside:avoid;border:1px dashed #64748b!important;box-shadow:none!important}}
@@ -13,14 +13,14 @@
 <body class="text-slate-800">
 <div class="min-h-screen flex">
     <aside class="hidden lg:flex w-72 gradient-green text-white flex-col fixed inset-y-0 left-0 z-40">
-        <div class="h-24 flex items-center px-7 border-b border-white/10"><div class="w-12 h-12 rounded-2xl bg-white text-green-600 flex items-center justify-center shadow-lg text-2xl">▤</div><div class="ml-4"><h1 class="font-bold text-lg">AlatKu</h1><p class="text-xs text-green-100">Sistem Peminjaman</p></div></div>
+        <div class="h-24 flex items-center px-7 border-b border-white/10"><div class="w-12 h-12 rounded-2xl bg-white text-green-600 flex items-center justify-center shadow-lg text-2xl">â–¤</div><div class="ml-4"><h1 class="font-bold text-lg">AlatKu</h1><p class="text-xs text-green-100">Sistem Peminjaman</p></div></div>
         <nav class="flex-1 px-4 py-7 space-y-2">
             <p class="text-[11px] uppercase tracking-widest text-green-200 px-4 mb-4">Menu Utama</p>
-            <a href="{{ route('dashboard') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>⌂</span>Dashboard</a>
-            <a href="{{ route('alat.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>▤</span>Data Alat</a>
-            <a href="{{ route('barcode.index') }}" class="sidebar-link active flex items-center gap-4 px-4 py-3.5 rounded-xl"><span>▥</span>Barcode Barang</a>
-            <a href="{{ route('peminjaman.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>▣</span>Peminjaman</a>
-            <a href="{{ route('pengembalian.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>↻</span>Pengembalian</a>
+            <a href="{{ route('dashboard') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>âŒ‚</span>Dashboard</a>
+            <a href="{{ route('alat.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>â–¤</span>Data Alat</a>
+            <a href="{{ route('barcode.index') }}" class="sidebar-link active flex items-center gap-4 px-4 py-3.5 rounded-xl"><span>â–¥</span>Barcode Barang</a>
+            <a href="{{ route('peminjaman.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>â–£</span>Peminjaman</a>
+            <a href="{{ route('pengembalian.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>â†»</span>Pengembalian</a>
             <a href="{{ route('kategori.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3 rounded-xl text-green-50">Kategori Alat</a>
             <a href="{{ route('transaksi.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3 rounded-xl text-green-50">Transaksi</a>
             <a href="{{ route('laporan.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3 rounded-xl text-green-50">Laporan PDF/Word</a>
@@ -53,7 +53,7 @@
                         <tr class="barcode-row hover:bg-green-50/40" data-code="{{ $item->kode_alat }}" data-name="{{ $item->nama_alat }}" data-category="{{ $item->kategori->nama_kategori ?? 'Umum' }}">
                             <td class="px-5 py-4 text-sm text-slate-500">{{ $index + 1 }}</td>
                             <td class="px-5 py-4"><span class="font-mono text-sm font-bold text-slate-800">{{ $item->kode_alat }}</span></td>
-                            <td class="px-5 py-4"><p class="text-sm font-semibold">{{ $item->nama_alat }}</p><p class="text-xs text-slate-500 mt-1">Stok: {{ $item->jumlah }} · {{ str_replace('_',' ',$item->kondisi) }}</p></td>
+                            <td class="px-5 py-4"><p class="text-sm font-semibold">{{ $item->nama_alat }}</p><p class="text-xs text-slate-500 mt-1">Stok: {{ $item->jumlah }} Â· {{ str_replace('_',' ',$item->kondisi) }}</p></td>
                             <td class="px-5 py-4 text-sm text-slate-600">{{ $item->kategori->nama_kategori ?? '-' }}</td>
                             <td class="px-5 py-3 text-center"><img class="inline-block w-20 h-20 rounded-lg border border-slate-100" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&amp;margin=5&amp;data={{ rawurlencode($item->kode_alat) }}" alt="QR {{ $item->kode_alat }}"><p class="font-mono text-[10px] text-slate-500 mt-1">{{ $item->kode_alat }}</p></td>
                             <td class="no-print px-5 py-4 text-right"><button type="button" class="print-one px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100">Cetak Label</button></td>
@@ -74,7 +74,7 @@
         if (!items.length) { alert('Belum ada barang untuk dicetak.'); return; }
         const popup = window.open('', '_blank', 'width=760,height=700');
         if (!popup) { alert('Izinkan pop-up untuk mencetak label.'); return; }
-        const labels = items.map(item => `<article class="label"><strong>AlatKu · Laboratorium RPL</strong><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.category || 'Inventaris')}</p><img src="${qrImage(item.code)}" alt="QR ${escapeHtml(item.code)}"><b>${escapeHtml(item.code)}</b></article>`).join('');
+        const labels = items.map(item => `<article class="label"><strong>AlatKu Â· Laboratorium RPL</strong><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.category || 'Inventaris')}</p><img src="${qrImage(item.code)}" alt="QR ${escapeHtml(item.code)}"><b>${escapeHtml(item.code)}</b></article>`).join('');
         popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Label Barcode Barang</title><style>body{font-family:Arial,sans-serif;margin:20px;color:#111}.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.label{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.label strong{font-size:11px}.label h2{font-size:15px;margin:8px 0 3px}.label p{font-size:11px;margin:3px 0 8px;color:#555}.label img{display:block;width:150px;height:150px;margin:0 auto 7px}.label b{font-family:monospace;font-size:13px}@media print{body{margin:5mm}.labels{grid-template-columns:repeat(3,1fr)}.label{margin-bottom:4mm}}</style></head><body><main class="labels">${labels}</main><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
         popup.document.close();
     }

@@ -4,44 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ isset($alat) ? 'Edit Alat' : 'Tambah Alat' }} | AlatKu</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#16a34a',
-                        darkgreen: '#166534',
-                        lightgreen: '#f0fdf4',
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.8s ease-out',
-                        'slide-up': 'slideUp 0.7s ease-out',
-                        'float': 'float 3s ease-in-out infinite',
-                        'pulse-soft': 'pulseSoft 2s infinite',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0' },
-                            '100%': { opacity: '1' }
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(25px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' }
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-8px)' }
-                        },
-                        pulseSoft: {
-                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-                            '50%': { transform: 'scale(1.04)', opacity: '.8' }
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css'])
     <style>
         * { scroll-behavior: smooth; }
         body { font-family: 'Inter', Arial, sans-serif; background: #f8fafc; }
@@ -55,6 +18,14 @@
         }
         .progress-bar { animation: progressAnimation 1.4s ease-out; }
         @keyframes progressAnimation { from { width: 0; } }
+        .animate-fade-in { animation: fadeIn .8s ease-out; }
+        .animate-slide-up { animation: slideUp .7s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-pulse-soft { animation: pulseSoft 2s infinite; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes pulseSoft { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.04); opacity: .8; } }
     </style>
 </head>
 <body>
@@ -115,24 +86,6 @@
                 <span>Pengembalian</span>
             </a>
 
-            <!-- Anggota -->
-            <a href="#"
-               class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6 3 3 0 000 6z"/>
-                </svg>
-                <span>Anggota</span>
-            </a>
-
-            <p class="text-[11px] uppercase tracking-widest text-green-200 px-4 mt-8 mb-4">Laporan</p>
-
-            <a href="#"
-               class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-6m3 6v-4m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v10a2 2 0 01-2 2z"/>
-                </svg>
-                <span>Laporan</span>
-            </a>
         </nav>
 
         <div class="p-5 border-t border-white/10">
@@ -178,7 +131,7 @@
         <section class="p-5 md:p-8">
 
             <div class="mb-8 animate-fade-in">
-                <a href="{{ route('alat.index') }}" class="text-sm text-green-600 font-semibold hover:underline">← Kembali ke Data Alat</a>
+                <a href="{{ route('alat.index') }}" class="text-sm text-green-600 font-semibold hover:underline">â† Kembali ke Data Alat</a>
                 <h1 class="text-2xl font-bold text-gray-800 mt-2">{{ isset($alat) ? 'Edit Alat' : 'Tambah Alat Baru' }}</h1>
                 <p class="text-sm text-gray-400 mt-1">Isi data alat yang akan dapat dipinjam.</p>
             </div>
@@ -190,7 +143,7 @@
             @endif
 
             <div class="bg-white rounded-2xl border border-gray-100 max-w-3xl animate-slide-up">
-                <form action="{{ isset($alat) ? route('alat.update', $alat->id_alat) : route('alat.store') }}" method="POST" class="p-6 md:p-8 space-y-6">
+                <form id="alatForm" action="{{ isset($alat) ? route('alat.update', $alat->id_alat) : route('alat.store') }}" method="POST" class="p-6 md:p-8 space-y-6">
                     @csrf
                     @if(isset($alat))
                         @method('PUT')
@@ -199,7 +152,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label for="kode_alat" class="block text-sm font-medium text-gray-700 mb-2">Kode Alat <span class="text-red-500">*</span></label>
-                        <input type="text" id="kode_alat" name="kode_alat" maxlength="30" value="{{ old('kode_alat', $alat->kode_alat ?? '') }}" placeholder="Contoh: ALT-001"
+                        <input type="text" id="kode_alat" name="kode_alat" form="alatForm" required maxlength="30" value="{{ old('kode_alat', $alat->kode_alat ?? '') }}" placeholder="Contoh: ALT-001"
                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('kode_alat') border-red-400 @enderror">
                         <div class="flex flex-wrap gap-2 mt-2">
                             <button type="button" id="generateKode" class="px-3 py-2 rounded-lg bg-green-50 text-green-700 text-xs font-semibold hover:bg-green-100">Buat kode otomatis</button>
@@ -213,7 +166,7 @@
                     </div>
                     <div>
                         <label for="nama_alat" class="block text-sm font-medium text-gray-700 mb-2">Nama Alat <span class="text-red-500">*</span></label>
-                        <input type="text" id="nama_alat" name="nama_alat" value="{{ old('nama_alat', $alat->nama_alat ?? '') }}" placeholder="Contoh: Proyektor Epson"
+                        <input type="text" id="nama_alat" name="nama_alat" form="alatForm" required value="{{ old('nama_alat', $alat->nama_alat ?? '') }}" placeholder="Contoh: Proyektor Epson"
                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('nama_alat') border-red-400 @enderror">
                         @error('nama_alat')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
@@ -222,14 +175,14 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label for="kategori" class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
-                        <input type="text" id="kategori" name="kategori" value="{{ old('kategori', $alat->kategori->nama_kategori ?? '') }}" placeholder="Contoh: Elektronik"
+                        <label for="kategori" class="block text-sm font-medium text-gray-700 mb-2">Kategori <span class="text-red-500">*</span></label>
+                        <input type="text" id="kategori" name="kategori" form="alatForm" required value="{{ old('kategori', $alat->kategori->nama_kategori ?? '') }}" placeholder="Contoh: Elektronik"
                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('kategori') border-red-400 @enderror">
                         @error('kategori')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="jumlah" class="block text-sm font-medium text-gray-700 mb-2">Jumlah / Stok <span class="text-red-500">*</span></label>
-                        <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', $alat->jumlah ?? '') }}" placeholder="0" min="0"
+                        <input type="number" id="jumlah" name="jumlah" form="alatForm" required value="{{ old('jumlah', $alat->jumlah ?? '') }}" placeholder="0" min="0"
                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('jumlah') border-red-400 @enderror">
                         @error('jumlah')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
@@ -238,7 +191,7 @@
 
                     <div>
                         <label for="kondisi" class="block text-sm font-medium text-gray-700 mb-2">Kondisi <span class="text-red-500">*</span></label>
-                        <select id="kondisi" name="kondisi" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm bg-white @error('kondisi') border-red-400 @enderror">
+                        <select id="kondisi" name="kondisi" form="alatForm" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm bg-white @error('kondisi') border-red-400 @enderror">
                             @php
                                 $kondisiTerpilih = old('kondisi', isset($alat) ? ucwords(str_replace('_', ' ', $alat->kondisi)) : 'Baik');
                             @endphp
@@ -251,14 +204,14 @@
 
                     <div>
                         <label for="lokasi" class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label>
-                        <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi', $alat->lokasi ?? '') }}" placeholder="Contoh: Lab Komputer"
+                        <input type="text" id="lokasi" name="lokasi" form="alatForm" value="{{ old('lokasi', $alat->lokasi ?? '') }}" placeholder="Contoh: Lab Komputer"
                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('lokasi') border-red-400 @enderror">
                         @error('lokasi')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
                         <label for="deskripsi" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
-                        <textarea id="deskripsi" name="deskripsi" rows="4" placeholder="Keterangan tambahan (opsional)"
+                        <textarea id="deskripsi" name="deskripsi" form="alatForm" rows="4" placeholder="Keterangan tambahan (opsional)"
                                   class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm @error('deskripsi') border-red-400 @enderror">{{ old('deskripsi', $alat->keterangan ?? '') }}</textarea>
                         @error('deskripsi')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
@@ -273,7 +226,7 @@
             </div>
 
             <div class="mt-8 text-center text-xs text-gray-400">
-                © {{ date('Y') }} AlatKu — Sistem Peminjaman Alat
+                Â© {{ date('Y') }} AlatKu â€” Sistem Peminjaman Alat
             </div>
         </section>
     </main>
@@ -307,7 +260,7 @@
             const popup = window.open('', '_blank', 'width=420,height=520');
             if (!popup) { alert('Izinkan pop-up untuk mencetak label.'); return; }
             const name = (document.getElementById('nama_alat').value || 'Alat Laboratorium').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-            popup.document.write(`<!doctype html><html><head><title>Label ${code}</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:25px}.label{width:260px;margin:auto;padding:18px;border:1px dashed #64748b;border-radius:12px}img{width:190px;height:190px}h2{font-size:18px;margin:8px 0}p{font-size:14px;font-weight:bold}</style></head><body><div class="label"><h2>${name}</h2><img src="${qrUrl(code)}" alt="QR"><p>${code}</p><small>AlatKu · Laboratorium RPL</small></div><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+            popup.document.write(`<!doctype html><html><head><title>Label ${code}</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:25px}.label{width:260px;margin:auto;padding:18px;border:1px dashed #64748b;border-radius:12px}img{width:190px;height:190px}h2{font-size:18px;margin:8px 0}p{font-size:14px;font-weight:bold}</style></head><body><div class="label"><h2>${name}</h2><img src="${qrUrl(code)}" alt="QR"><p>${code}</p><small>AlatKu Â· Laboratorium RPL</small></div><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
             popup.document.close();
         });
         updateLabel();

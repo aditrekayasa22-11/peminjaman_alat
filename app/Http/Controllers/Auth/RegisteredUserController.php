@@ -39,7 +39,9 @@ class RegisteredUserController extends Controller
             'nama' => $data['nama'],
             'username' => $data['username'],
             'password' => Hash::make($data['password']),
-            'role' => 'admin',
+            // Registrasi terbuka hanya membuat akun peminjam. Akun petugas
+            // dibuat oleh pengelola dan tidak dapat dipilih dari formulir umum.
+            'role' => 'peminjam',
         ]);
 
         Auth::login($user);

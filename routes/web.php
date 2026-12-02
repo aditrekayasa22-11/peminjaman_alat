@@ -9,6 +9,7 @@ use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\AdminPageController;
+use App\Http\Controllers\UserManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,33 +22,26 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Semua halaman aplikasi harus login
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     // =====================================================
     // DASHBOARD
     // =====================================================
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 
     // =====================================================
     // DATA ALAT
     // =====================================================
-    Route::resource('alat', AlatController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
-    Route::get('/barcode', [AlatController::class, 'barcode'])->name('barcode.index');
-    Route::resource('kategori', KategoriController::class)->only(['index', 'store', 'destroy']);
-    Route::get('/transaksi', [PeminjamanController::class, 'index'])->name('transaksi.index');
-    Route::get('/laporan', [AdminPageController::class, 'laporan'])->name('laporan.index');
-    Route::get('/laporan/word', [AdminPageController::class, 'laporanWord'])->name('laporan.word');
-    Route::get('/log-aktivitas', [AdminPageController::class, 'logAktivitas'])->name('log-aktivitas.index');
-    Route::get('/pengaturan', [AdminPageController::class, 'pengaturan'])->name('pengaturan.index');
+    Route::get('/alat', [AlatController::class, 'index'])->name('alat.index');
 
 
     // =====================================================
     // PEMINJAMAN
     // =====================================================
-    Route::resource('peminjaman', PeminjamanController::class)->only(['index', 'create', 'store', 'destroy']);
+    Route::get('/peminjaman', [PeminjamanController::class, 'index'])->name('peminjaman.index');
+    Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])->name('peminjaman.create')->middleware('role:peminjam');
+    Route::post('/peminjaman', [PeminjamanController::class, 'store'])->name('peminjaman.store')->middleware('role:peminjam');
 
     Route::get('/peminjaman/{id}/struk', [PeminjamanController::class, 'struk'])
         ->name('peminjaman.struk');
@@ -56,7 +50,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::patch(
         '/peminjaman/{id}/status',
         [PeminjamanController::class, 'updateStatus']
-    )->name('peminjaman.status');
+    )->name('peminjaman.status')->middleware('role:petugas');
 
 
     // =====================================================
@@ -67,13 +61,39 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get(
         '/pengembalian',
         [PengembalianController::class, 'index']
-    )->name('pengembalian.index');
+    )->name('pengembalian.index')->middleware('role:petugas');
 
     // Proses mengembalikan alat
     Route::post(
         '/pengembalian/{id}',
         [PengembalianController::class, 'kembalikan']
-    )->name('pengembalian.kembalikan');
+    )->name('pengembalian.kembalikan')->middleware('role:petugas');
+    Route::patch('/pengembalian/{id}/pembayaran', [PengembalianController::class, 'tandaiLunas'])
+        ->name('pengembalian.lunas')->middleware('role:petugas');
+
+    Route::resource('alat', AlatController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('role:petugas');
+    Route::get('/barcode', [AlatController::class, 'barcode'])->name('barcode.index')->middleware('role:petugas');
+    Route::resource('kategori', KategoriController::class)->only(['index', 'store', 'destroy'])->middleware('role:admin');
+    Route::get('/transaksi', [PeminjamanController::class, 'index'])->name('transaksi.index')->middleware('role:petugas');
+    Route::get('/laporan', [AdminPageController::class, 'laporan'])->name('laporan.index')->middleware('role:admin');
+    Route::get('/laporan/word', [AdminPageController::class, 'laporanWord'])->name('laporan.word')->middleware('role:admin');
+    Route::get('/log-aktivitas', [AdminPageController::class, 'logAktivitas'])->name('log-aktivitas.index')->middleware('role:admin');
+    Route::get('/pengaturan', [AdminPageController::class, 'pengaturan'])->name('pengaturan.index')->middleware('role:admin');
+    Route::get('/pengguna', [UserManagementController::class, 'index'])->name('pengguna.index')->middleware('role:admin');
+    Route::post('/pengguna', [UserManagementController::class, 'store'])->name('pengguna.store')->middleware('role:admin');
+    Route::patch('/pengguna/{id}/role', [UserManagementController::class, 'updateRole'])->name('pengguna.role')->middleware('role:admin');
+    Route::patch('/pengguna/{id}/status', [UserManagementController::class, 'toggleStatus'])->name('pengguna.status')->middleware('role:admin');
+    Route::get('/backup', [AdminPageController::class, 'backup'])->name('backup.download')->middleware('role:admin');
+    Route::get('/backup/restore', [AdminPageController::class, 'showRestore'])->name('backup.restore')->middleware('role:admin');
+    Route::post('/backup/restore', [AdminPageController::class, 'restore'])->middleware('role:admin');
+    Route::delete('/peminjaman/{id}', [PeminjamanController::class, 'destroy'])->name('peminjaman.destroy');
+    Route::post('/peminjaman/{id}/perpanjang', [PeminjamanController::class, 'perpanjang'])->name('peminjaman.perpanjang')->middleware('role:peminjam');
+
+    // =====================================================
+    // PENGEMBALIAN PEMINJAM (own view & bayar denda)
+    // =====================================================
+    Route::get('/pengembalian-saya', [PeminjamanController::class, 'pengembalianSaya'])->name('pengembalian.saya')->middleware('role:peminjam');
+    Route::patch('/pengembalian-saya/{id}/bayar', [PengembalianController::class, 'bayarDendaSaya'])->name('pengembalian.bayar-saya')->middleware('role:peminjam');
 
 
     // =====================================================

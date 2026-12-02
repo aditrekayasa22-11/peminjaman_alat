@@ -4,44 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Peminjaman Alat</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#16a34a',
-                        darkgreen: '#166534',
-                        lightgreen: '#f0fdf4',
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.8s ease-out',
-                        'slide-up': 'slideUp 0.7s ease-out',
-                        'float': 'float 3s ease-in-out infinite',
-                        'pulse-soft': 'pulseSoft 2s infinite',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0' },
-                            '100%': { opacity: '1' }
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(25px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' }
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-8px)' }
-                        },
-                        pulseSoft: {
-                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-                            '50%': { transform: 'scale(1.04)', opacity: '.8' }
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css'])
     <style>
         * { scroll-behavior: smooth; }
         body { font-family: 'Inter', Arial, sans-serif; background: #f8fafc; }
@@ -55,6 +18,14 @@
         }
         .progress-bar { animation: progressAnimation 1.4s ease-out; }
         @keyframes progressAnimation { from { width: 0; } }
+        .animate-fade-in { animation: fadeIn .8s ease-out; }
+        .animate-slide-up { animation: slideUp .7s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-pulse-soft { animation: pulseSoft 2s infinite; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes pulseSoft { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.04); opacity: .8; } }
     </style>
 </head>
 <body>
@@ -118,26 +89,8 @@
                 <span>Pengembalian</span>
             </a>
 
-            <!-- Kategori Alat -->
-            <a href="{{ route('kategori.index') }}"
-               class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6 3 3 0 000 6z"/>
-                </svg>
-                <span>Kategori Alat</span>
-            </a>
-
             <p class="text-[11px] uppercase tracking-widest text-green-200 px-4 mt-8 mb-4">Laporan</p>
 
-            <a href="{{ route('laporan.index') }}"
-               class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-6m3 6v-4m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v10a2 2 0 01-2 2z"/>
-                </svg>
-                <span>Laporan PDF/Word</span>
-            </a>
-            <a href="{{ route('log-aktivitas.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>◷</span><span>Log Aktivitas</span></a>
-            <a href="{{ route('pengaturan.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><span>⚙</span><span>Pengaturan</span></a>
         </nav>
 
         <div class="p-5 border-t border-white/10">
@@ -186,14 +139,14 @@
                 <div class="absolute -right-10 -top-20 w-64 h-64 bg-white/10 rounded-full"></div>
                 <div class="absolute right-32 -bottom-28 w-72 h-72 bg-white/5 rounded-full"></div>
                 <div class="relative z-10">
-                    <p class="text-green-100 mb-2">Selamat datang kembali 👋</p>
+                    <p class="text-green-100 mb-2">Selamat datang kembali ðŸ‘‹</p>
                     <h1 class="text-2xl md:text-3xl font-bold mb-3">Kelola Peminjaman Alat dengan Mudah</h1>
                     <p class="text-green-100 max-w-xl text-sm md:text-base">
                         Pantau alat, peminjaman, pengembalian, dan aktivitas sistem dalam satu dashboard.
                     </p>
-                    <a href="{{ route('peminjaman.create') }}"
+                    <a href="{{ route('transaksi.index') }}"
                        class="inline-block mt-6 bg-white text-green-700 px-5 py-3 rounded-xl font-semibold text-sm shadow-lg hover:shadow-xl hover:-translate-y-1 transition duration-300">
-                        + Buat Peminjaman
+                        Tinjau Pengajuan
                     </a>
                 </div>
             </div>
@@ -212,7 +165,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-xs text-green-600 mt-5">↑ 12% dari bulan lalu</p>
+                    <p class="text-xs text-green-600 mt-5">â†‘ 12% dari bulan lalu</p>
                 </div>
 
                 <div class="bg-white rounded-2xl p-6 border border-gray-100 card-hover animate-slide-up" style="animation-delay:.1s">
@@ -248,8 +201,8 @@
                 <div class="bg-white rounded-2xl p-6 border border-gray-100 card-hover animate-slide-up" style="animation-delay:.3s">
                     <div class="flex justify-between">
                         <div>
-                            <p class="text-sm text-gray-400">Total Anggota</p>
-                            <h3 class="text-3xl font-bold text-gray-800 mt-2">{{ $total_user }}</h3>
+                            <p class="text-sm text-gray-400">Pengajuan Menunggu</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mt-2">{{ $menunggu }}</h3>
                         </div>
                         <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,7 +210,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-xs text-purple-600 mt-5">Akun terdaftar</p>
+                    <p class="text-xs text-purple-600 mt-5">Perlu ditinjau petugas</p>
                 </div>
             </div>
 
@@ -273,7 +226,7 @@
                     </div>
                     <div class="divide-y divide-gray-100">
                         <div class="p-5 flex items-center gap-4 hover:bg-green-50/50 transition">
-                            <div class="w-11 h-11 rounded-xl bg-green-100 text-green-600 flex items-center justify-center">✓</div>
+                            <div class="w-11 h-11 rounded-xl bg-green-100 text-green-600 flex items-center justify-center">âœ“</div>
                             <div class="flex-1">
                                 <p class="text-sm font-semibold text-gray-800">Budi meminjam Laptop Lenovo</p>
                                 <p class="text-xs text-gray-400 mt-1">10 menit yang lalu</p>
@@ -281,7 +234,7 @@
                             <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Disetujui</span>
                         </div>
                         <div class="p-5 flex items-center gap-4 hover:bg-green-50/50 transition">
-                            <div class="w-11 h-11 rounded-xl bg-yellow-100 text-yellow-600 flex items-center justify-center">⏱</div>
+                            <div class="w-11 h-11 rounded-xl bg-yellow-100 text-yellow-600 flex items-center justify-center">â±</div>
                             <div class="flex-1">
                                 <p class="text-sm font-semibold text-gray-800">Andi mengajukan peminjaman</p>
                                 <p class="text-xs text-gray-400 mt-1">35 menit yang lalu</p>
@@ -289,7 +242,7 @@
                             <span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">Menunggu</span>
                         </div>
                         <div class="p-5 flex items-center gap-4 hover:bg-green-50/50 transition">
-                            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">↩</div>
+                            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">â†©</div>
                             <div class="flex-1">
                                 <p class="text-sm font-semibold text-gray-800">Sinta mengembalikan Proyektor</p>
                                 <p class="text-xs text-gray-400 mt-1">1 jam yang lalu</p>
@@ -333,7 +286,7 @@
                     </div>
                     <div class="rounded-2xl bg-green-50 p-5 border border-green-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-green-500 text-white flex items-center justify-center animate-pulse-soft">✓</div>
+                            <div class="w-10 h-10 rounded-xl bg-green-500 text-white flex items-center justify-center animate-pulse-soft">âœ“</div>
                             <div>
                                 <p class="text-sm font-bold text-green-800">Kondisi Baik</p>
                                 <p class="text-xs text-green-600">Mayoritas alat siap digunakan</p>
@@ -344,7 +297,7 @@
             </div>
 
             <div class="mt-8 text-center text-xs text-gray-400">
-                © {{ date('Y') }} AlatKu — Sistem Peminjaman Alat
+                Â© {{ date('Y') }} AlatKu â€” Sistem Peminjaman Alat
             </div>
         </section>
     </main>

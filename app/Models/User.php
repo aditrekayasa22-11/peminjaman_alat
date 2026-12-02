@@ -26,12 +26,18 @@ class User extends Authenticatable
         'username',
         'password',
         'role',
+        'is_active',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
     ];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
 
     public function peminjaman()
     {

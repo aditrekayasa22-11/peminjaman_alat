@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['username' => 'admin'],
             [
                 'name' => 'Administrator',
@@ -25,6 +25,27 @@ class DatabaseSeeder extends Seeder
                 'nama' => 'Administrator',
                 'password' => Hash::make('admin123'),
                 'role' => 'admin',
+            ]
+        );
+        if ($admin->role !== 'admin') {
+            $admin->update(['role' => 'admin']);
+        }
+
+        User::firstOrCreate(
+            ['username' => 'petugas'],
+            [
+                'nama' => 'Petugas Demo',
+                'password' => Hash::make('petugas123'),
+                'role' => 'petugas',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['username' => 'peminjam'],
+            [
+                'nama' => 'Peminjam Demo',
+                'password' => Hash::make('peminjam123'),
+                'role' => 'peminjam',
             ]
         );
 

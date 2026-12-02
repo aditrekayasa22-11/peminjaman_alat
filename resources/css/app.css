@@ -1,3 +1,44 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Tema bersama AlatKu: biru tenang, tanpa animasi atau efek berat. */
+*, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    scroll-behavior: auto !important;
+}
+
+*:hover {
+    transform: none !important;
+    filter: none !important;
+}
+
+body {
+    background-color: #f1f5f9 !important;
+    color: #172554;
+}
+
+.gradient-green,
+[class*="from-green-"] {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb 58%, #3b82f6) !important;
+}
+
+.bg-green-50, [class~="hover:bg-green-50"]:hover { background-color: #eff6ff !important; }
+.bg-green-100, [class~="hover:bg-green-100"]:hover { background-color: #dbeafe !important; }
+.bg-green-500, .bg-green-600, .bg-green-700, .bg-green-800, .bg-green-900,
+[class~="hover:bg-green-600"]:hover, [class~="hover:bg-green-700"]:hover { background-color: #2563eb !important; }
+.text-green-50 { color: #eff6ff !important; }
+.text-green-100 { color: #dbeafe !important; }
+.text-green-200 { color: #bfdbfe !important; }
+.text-green-500, .text-green-600, .text-green-700, .text-green-800, .text-green-900 { color: #1d4ed8 !important; }
+.border-green-100, .border-green-200, .border-green-300 { border-color: #bfdbfe !important; }
+.ring-green-500 { --tw-ring-color: #3b82f6 !important; }
+
+.bg-purple-50, .bg-purple-100 { background-color: #eff6ff !important; }
+.text-purple-600, .text-purple-700 { color: #1d4ed8 !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { background-color: #eff6ff !important; }
+.text-yellow-600, .text-yellow-700, .text-amber-600, .text-amber-700 { color: #1d4ed8 !important; }
+
+[class~="rounded-3xl"], [class~="rounded-2xl"] { border-radius: .875rem !important; }

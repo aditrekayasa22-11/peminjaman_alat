@@ -4,19 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Alat | AlatKu</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#16a34a',
-                        darkgreen: '#166534',
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css'])
     <style>
         body { font-family: 'Inter', Arial, sans-serif; background: #f8fafc; }
         .card-hover { transition: all .3s ease; }
@@ -63,7 +51,8 @@
                 <span class="font-medium">Data Alat</span>
             </a>
 
-            <a href="{{ route('barcode.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5v14M7 5v14m4-14v14m3-14v14m3-14v14m3-14v14"/></svg><span>Barcode Barang</span></a>
+            @if(Auth::user()->role !== 'peminjam')
+            <a href="{{ route('barcode.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5v14M7 5v14m4-14v14m3-14v14m3-14v14"/></svg><span>Barcode Barang</span></a>
 
             <a href="{{ route('peminjaman.index') }}"
                  class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
@@ -81,6 +70,7 @@
                 <span>Pengembalian</span>
             </a>
             @include('components.admin-extra-links')
+            @endif
         </nav>
 
         <div class="p-5 border-t border-white/10">
@@ -104,10 +94,10 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-800">Data Alat</h2>
             </div>
             <div class="flex items-center gap-3">
-            <a href="{{ route('alat.create') }}"
+            @if(Auth::user()->role !== 'peminjam')<a href="{{ route('alat.create') }}"
                class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition">
                 + Tambah Alat
-            </a>
+            </a>@endif
             @include('components.logout-button')
             </div>
         </header>
@@ -131,7 +121,7 @@
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Jumlah</th>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Kondisi</th>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Lokasi</th>
-                                <th class="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+                                @if(Auth::user()->role !== 'peminjam')<th class="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Aksi</th>@endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -151,7 +141,7 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $item->lokasi ?? '-' }}</td>
-                                    <td class="px-6 py-4 text-center">
+                                    @if(Auth::user()->role !== 'peminjam')<td class="px-6 py-4 text-center">
                                         <div class="flex items-center justify-center gap-2">
                                             <a href="{{ route('alat.edit', $item->id_alat) }}"
                                                class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-medium hover:bg-blue-100 transition">
@@ -167,11 +157,11 @@
                                                 </button>
                                             </form>
                                         </div>
-                                    </td>
+                                    </td>@endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                                    <td colspan="{{ Auth::user()->role === 'peminjam' ? 6 : 7 }}" class="px-6 py-12 text-center text-gray-400">
                                         Belum ada data alat.
                                     </td>
                                 </tr>
@@ -179,6 +169,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="border-t border-slate-100 p-4">{{ $alat->links() }}</div>
             </div>
         </section>
     </main>

@@ -1,6 +1,6 @@
 ﻿<x-guest-layout>
 <div>
-    <header class="auth-heading"><h1>Create Account</h1><p>Register to continue</p></header>
+    <header class="auth-heading"><h1>Daftar sebagai Peminjam</h1><p>Buat akun untuk mengajukan peminjaman dan melihat riwayatmu</p></header>
     @if($errors->any())<div class="auth-error">{{ $errors->first() }}</div>@endif
     <form method="POST" action="{{ route('register') }}">
         @csrf

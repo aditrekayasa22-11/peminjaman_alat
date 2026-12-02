@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peminjaman | AlatKu</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
     <style>
         body { font-family: 'Inter', Arial, sans-serif; background: #f8fafc; }
         .sidebar-link { transition: all .3s ease; }
@@ -17,9 +17,10 @@
 </head>
 <body>
 <div class="min-h-screen flex">
-
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-50 hidden lg:hidden"></div>
     <!-- SIDEBAR -->
-    <aside class="hidden lg:flex w-72 gradient-green text-white flex-col fixed left-0 top-0 bottom-0 z-50">
+    <aside id="mobile-sidebar" class="hidden lg:flex w-72 gradient-green text-white flex-col fixed left-0 top-0 bottom-0 z-50 lg:static lg:inset-0 lg:z-0 lg:relative">
         <div class="h-24 flex items-center px-7 border-b border-white/10">
             <div class="w-12 h-12 rounded-2xl bg-white text-green-600 flex items-center justify-center shadow-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -30,6 +31,9 @@
                 <h1 class="font-bold text-lg">AlatKu</h1>
                 <p class="text-xs text-green-100">Sistem Peminjaman</p>
             </div>
+            <button id="close-mobile-sidebar" class="ml-auto lg:hidden p-2 text-white hover:text-green-100 rounded-lg hover:bg-white/20">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
         <nav class="flex-1 px-4 py-7 space-y-2">
@@ -49,7 +53,9 @@
                 <span>Data Alat</span>
             </a>
 
+            @if(Auth::user()->role !== 'peminjam')
             <a href="{{ route('barcode.index') }}" class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5v14M7 5v14m4-14v14m3-14v14m3-14v14m3-14v14"/></svg><span>Barcode Barang</span></a>
+            @endif
 
             <a href="{{ route('peminjaman.index') }}" class="sidebar-link active flex items-center gap-4 px-4 py-3.5 rounded-xl">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,13 +64,22 @@
                 <span class="font-medium">Peminjaman</span>
             </a>
 
-            <a href="{{ route('pengembalian.index') }}"
+            @if(Auth::user()->role !== 'peminjam')<a href="{{ route('pengembalian.index') }}"
                  class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5 9a7 7 0 0112-4l3 4M19 15a7 7 0 01-12 4l-3-4"/>
                 </svg>
                 <span>Pengembalian</span>
             </a>
+            @else
+            <a href="{{ route('pengembalian.saya') }}"
+                 class="sidebar-link flex items-center gap-4 px-4 py-3.5 rounded-xl text-green-50">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5 9a7 7 0 0112-4l3 4M19 15a7 7 0 01-12 4l-3-4"/>
+                </svg>
+                <span>Pengembalian Saya</span>
+            </a>
+            @endif
             @include('components.admin-extra-links')
         </nav>
 
@@ -82,17 +97,22 @@
     </aside>
 
     <!-- MAIN -->
-    <main class="flex-1 lg:ml-72">
+    <main class="flex-1 lg:ml-0 min-w-0 lg:ml-72">
         <header class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 md:px-8 sticky top-0 z-40">
-            <div>
-                <p class="text-sm text-gray-400">Sistem Peminjaman</p>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-800">Data Peminjaman</h2>
-            </div>
             <div class="flex items-center gap-3">
-            <a href="{{ route('peminjaman.create') }}"
+                <button id="open-mobile-sidebar" class="lg:hidden p-2 text-slate-600 hover:text-green-700 rounded-lg hover:bg-slate-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div>
+                    <p class="text-sm text-gray-400">Sistem Peminjaman</p>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Data Peminjaman</h2>
+                </div>
+            <div class="flex items-center gap-3">
+            @if(Auth::user()->role === 'peminjam')<a href="{{ route('alat.index') }}" class="bg-white border border-green-600 text-green-700 px-4 py-2.5 rounded-xl text-sm font-semibold">Katalog alat</a>@endif
+            @if(Auth::user()->role === 'peminjam')<a href="{{ route('peminjaman.create') }}"
                class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition">
                 + Ajukan Peminjaman
-            </a>
+            </a>@endif
             @include('components.logout-button')
             </div>
         </header>
@@ -143,6 +163,14 @@
                                             @else bg-red-100 text-red-700
                                             @endif">
                                             {{ ucfirst($item->status) }}
+                                            @if($item->pengembalian)
+                                                @if($item->pengembalian->denda > 0)
+                                                    <span class="block mt-1 text-[11px] text-gray-600">Denda Rp{{ number_format($item->pengembalian->denda, 0, ',', '.') }}</span>
+                                                    <span class="mt-1 inline-block rounded-full px-2 py-1 text-[10px] font-semibold {{ $item->pengembalian->status_pembayaran === 'lunas' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700' }}">{{ $item->pengembalian->status_pembayaran === 'lunas' ? 'Denda lunas' : 'Denda belum lunas' }}</span>
+                                                @else
+                                                    <span class="block mt-1 text-[11px] text-blue-700">Tidak ada denda</span>
+                                                @endif
+                                            @endif
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-center">
@@ -151,7 +179,14 @@
                                                class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium hover:bg-blue-100">
                                                 Struk
                                             </a>
-                                            @if($item->status == 'menunggu')
+                                            @if(Auth::user()->role !== 'peminjam' && $item->pengembalian && $item->pengembalian->denda > 0 && $item->pengembalian->status_pembayaran !== 'lunas')
+                                                <form action="{{ route('pengembalian.lunas', $item->id_peminjaman) }}" method="POST" onsubmit="return confirm('Catat pembayaran denda sudah diterima?')">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium">Tandai lunas</button>
+                                                </form>
+                                            @endif
+                                            @if(Auth::user()->role !== 'peminjam' && $item->status == 'menunggu')
                                                 <form action="{{ route('peminjaman.status', $item->id_peminjaman) }}" method="POST">
                                                     @csrf
                                                     @method('PATCH')
@@ -170,7 +205,7 @@
                                                 </form>
                                             @endif
 
-                                            @if(in_array($item->status, ['menunggu', 'ditolak']))<form action="{{ route('peminjaman.destroy', $item->id_peminjaman) }}" method="POST"
+                                            @if(Auth::user()->role !== 'peminjam' && in_array($item->status, ['menunggu', 'ditolak']))<form action="{{ route('peminjaman.destroy', $item->id_peminjaman) }}" method="POST"
                                                   onsubmit="return confirm('Yakin hapus data ini?')">
                                                 @csrf
                                                 @method('DELETE')
@@ -178,6 +213,28 @@
                                                     Hapus
                                                 </button>
                                             </form>@endif
+
+                                            @if(Auth::user()->role === 'peminjam' && (int) $item->id_user === (int) Auth::id() && in_array($item->status, ['menunggu', 'ditolak']))
+                                                <form action="{{ route('peminjaman.destroy', $item->id_peminjaman) }}" method="POST"
+                                                      onsubmit="return confirm('Yakin ingin membatalkan pengajuan ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-100">
+                                                        Batalkan
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            @if(Auth::user()->role === 'peminjam' && (int) $item->id_user === (int) Auth::id() && $item->status === 'disetujui' && is_null($item->pengembalian))
+                                                <form action="{{ route('peminjaman.perpanjang', $item->id_peminjaman) }}" method="POST"
+                                                      onsubmit="return confirm('Perpanjang tanggal kembali?')">
+                                                    @csrf
+                                                    <input type="date" name="tanggal_rencana_kembali_baru" min="{{ \Carbon\Carbon::parse($item->tanggal_rencana_kembali)->format('Y-m-d') }}" class="px-2 py-1 rounded border border-slate-200 text-xs focus:ring-2 focus:ring-green-500 outline-none" required>
+                                                    <button type="submit" class="px-3 py-1.5 bg-amber-50 text-amber-600 rounded-lg text-xs font-medium hover:bg-amber-100">
+                                                        Perpanjang
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -191,9 +248,36 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="border-t border-slate-100 p-4">{{ $peminjaman->links() }}</div>
             </div>
         </section>
     </main>
+
+    <script>
+        const openSidebar = document.getElementById('open-mobile-sidebar');
+        const closeSidebar = document.getElementById('close-mobile-sidebar');
+        const sidebar = document.getElementById('mobile-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        function toggleSidebar() {
+            const isHidden = sidebar.classList.contains('hidden');
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
+        openSidebar?.addEventListener('click', toggleSidebar);
+        closeSidebar?.addEventListener('click', toggleSidebar);
+        overlay?.addEventListener('click', toggleSidebar);
+    </script>
 </div>
 </body>
 </html>

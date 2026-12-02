@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alat;
 use App\Models\Kategori;
 use App\Models\DetailPeminjaman;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,9 +13,11 @@ class AlatController extends Controller
 {
     public function index()
     {
-        $alat = Alat::with('kategori')
-            ->orderBy('nama_alat')
-            ->get();
+        $query = Alat::with('kategori')->orderBy('nama_alat');
+        if (auth()->user()->role === 'peminjam') {
+            $query->where('jumlah', '>', 0)->where('kondisi', 'baik');
+        }
+        $alat = $query->paginate(20)->withQueryString();
 
         return view('alat', compact('alat'));
     }
@@ -38,14 +41,17 @@ class AlatController extends Controller
 
     public function create()
     {
+        abort_unless(in_array(auth()->user()->role, ['petugas', 'admin'], true), 403);
         return view('create');
     }
 
     public function store(Request $request)
     {
+        abort_unless(in_array(auth()->user()->role, ['petugas', 'admin'], true), 403);
         $data = $this->validateAlat($request);
 
-        Alat::create($this->mapData($data));
+        $alat = Alat::create($this->mapData($data));
+        LogAktivitas::create(['id_user' => auth()->id(), 'aktivitas' => "Alat {$alat->nama_alat} ditambahkan", 'waktu' => now()]);
 
         return redirect()
             ->route('alat.index')
@@ -54,6 +60,7 @@ class AlatController extends Controller
 
     public function edit($id)
     {
+        abort_unless(in_array(auth()->user()->role, ['petugas', 'admin'], true), 403);
         $alat = Alat::with('kategori')->findOrFail($id);
 
         return view('create', compact('alat'));
@@ -61,11 +68,13 @@ class AlatController extends Controller
 
     public function update(Request $request, $id)
     {
+        abort_unless(in_array(auth()->user()->role, ['petugas', 'admin'], true), 403);
         $alat = Alat::findOrFail($id);
 
         $data = $this->validateAlat($request, $alat->id_alat);
 
         $alat->update($this->mapData($data));
+        LogAktivitas::create(['id_user' => auth()->id(), 'aktivitas' => "Alat {$alat->nama_alat} diperbarui", 'waktu' => now()]);
 
         return redirect()
             ->route('alat.index')
@@ -74,9 +83,11 @@ class AlatController extends Controller
 
     public function destroy($id)
     {
+        abort_unless(in_array(auth()->user()->role, ['petugas', 'admin'], true), 403);
         $alat = Alat::findOrFail($id);
 
         $alat->delete();
+        LogAktivitas::create(['id_user' => auth()->id(), 'aktivitas' => "Alat {$alat->nama_alat} dihapus", 'waktu' => now()]);
 
         return redirect()
             ->route('alat.index')
